@@ -24,6 +24,20 @@ Requisito: Python 3.8 ou superior (não usa bibliotecas externas).
 python clinica_vida.py
 ```
 
+## Aplicativo (versão web)
+
+O sistema também tem uma versão em aplicativo, com as mesmas funções e validações do programa em Python:
+
+**Abrir o app:** https://regisalvessimon.github.io/clinica-vida/
+
+- Abas **Pacientes** (lista em ordem alfabética com busca por nome ou parte dele), **Cadastrar** e **Estatísticas**
+- Também permite **editar** e **excluir** pacientes
+- Funciona no celular e no computador, e pode ser **instalado** como app (botão “Instalar app” ou “Adicionar à tela inicial”)
+- Abre mesmo sem internet
+- Os dados ficam salvos no próprio aparelho; na aba Estatísticas há **backup** em `.json` para levar os pacientes para outro aparelho
+
+Arquivos do app: `index.html`, `manifest.webmanifest`, `sw.js` e os ícones `.png`.
+
 ## Exemplo de uso
 
 ```

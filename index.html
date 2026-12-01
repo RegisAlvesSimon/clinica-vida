@@ -1,0 +1,481 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B7A65"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Clínica Vida+"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head><body><title>Clínica Vida+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: app de recepção — cabeçalho com pulso, abas (Pacientes, Cadastrar, Estatísticas), coluna única até 760px. */
+:root {
+  --bg: #EEF3F2;
+  --surface: #FFFFFF;
+  --surface-2: #F4F8F7;
+  --ink: #12302B;
+  --muted: #557069;
+  --line: #D3E0DD;
+  --accent: #0B7A65;
+  --accent-soft: #DCF1EB;
+  --on-accent: #FFFFFF;
+  --pulse: #E2574C;
+  --bad: #C0392B;
+  --bad-soft: #FBE4E1;
+  --shadow: 0 1px 2px rgba(18,48,43,.06), 0 6px 18px rgba(18,48,43,.07);
+  --f-display: "Outfit", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1715; --surface: #13221F; --surface-2: #182B27; --ink: #E3F0ED; --muted: #94ADA7; --line: #263A36;
+    --accent: #3CC6A6; --accent-soft: #143A32; --on-accent: #062019; --pulse: #FF7B70; --bad: #FF7466; --bad-soft: #3A1B18;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1715; --surface: #13221F; --surface-2: #182B27; --ink: #E3F0ED; --muted: #94ADA7; --line: #263A36;
+  --accent: #3CC6A6; --accent-soft: #143A32; --on-accent: #062019; --pulse: #FF7B70; --bad: #FF7466; --bad-soft: #3A1B18;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
+.brand h1 span { color: var(--pulse); }
+.brand p { margin: 0; color: var(--muted); font-size: 13px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chip.cloud { color: var(--accent); background: var(--accent-soft); }
+.chip.local { color: var(--pulse); background: var(--bad-soft); }
+
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 12px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.tabs .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.tabs button { border: 0; background: transparent; padding: 10px 6px; border-radius: 9px; font-weight: 600; cursor: pointer; color: var(--muted); display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.count { font-family: var(--f-mono); font-size: 11.5px; padding: 0 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tabs button[aria-selected="true"] .count { background: color-mix(in srgb, var(--on-accent) 22%, transparent); color: var(--on-accent); }
+
+main { padding-bottom: 40px; }
+.panel { display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+.card h2 { font-size: 19px; font-weight: 600; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field label { font-size: 13px; font-weight: 600; color: var(--muted); }
+input[type="text"], input[type="search"], input[type="tel"], input[inputmode], select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); min-height: 46px; }
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-soft); }
+.err { color: var(--bad); font-size: 13px; margin: 0; min-height: 0; }
+.err:empty { display: none; }
+.hint { color: var(--muted); font-size: 13px; margin: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 12px; }
+@media (max-width: 420px) { .grid2 { grid-template-columns: 1fr; } }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.primary, .btn { border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: var(--surface); min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); flex: 1; min-height: 50px; font-size: 16px; }
+.primary:disabled { opacity: .5; cursor: not-allowed; }
+.btn:hover { background: var(--surface-2); }
+.btn.sm { min-height: 34px; padding: 5px 10px; font-size: 13.5px; }
+.btn.danger { color: var(--bad); }
+.btn.danger.armed { background: var(--bad); color: #fff; border-color: var(--bad); }
+.editnote { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.banner { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--muted); }
+
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.toolbar input { flex: 1 1 220px; min-width: 0; }
+.toolbar select { width: auto; flex: none; }
+.summary { font-size: 13.5px; color: var(--muted); }
+.summary b { color: var(--ink); }
+
+.table { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.thead, .prow { display: grid; grid-template-columns: minmax(0, 1fr) 64px 150px auto; gap: 12px; align-items: center; padding: 11px 14px; }
+.thead { background: var(--surface-2); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--line); }
+.prow { border-bottom: 1px solid var(--line); }
+.prow:last-child { border-bottom: 0; }
+.prow.hl { background: var(--accent-soft); }
+.pname { font-weight: 600; overflow-wrap: anywhere; }
+.pname mark { background: color-mix(in srgb, var(--pulse) 25%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.page, .ptel { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 14px; }
+.pacts { display: flex; gap: 6px; justify-content: flex-end; }
+.lbl { display: none; }
+@media (max-width: 600px) {
+  .thead { display: none; }
+  .prow { grid-template-columns: 1fr auto; grid-template-areas: "n a" "m m"; row-gap: 4px; }
+  .pname { grid-area: n; }
+  .pmeta { grid-area: m; display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); }
+  .pacts { grid-area: a; }
+  .lbl { display: inline; font-family: var(--f-body); font-size: 12.5px; color: var(--muted); margin-right: 4px; }
+}
+@media (min-width: 601px) { .pmeta { display: contents; } }
+
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; padding: 20px; color: var(--muted); }
+.empty h3 { color: var(--ink); font-size: 18px; margin-bottom: 6px; }
+
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat .k { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.stat .v { font-family: var(--f-display); font-size: 30px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat .v small { font-size: 15px; color: var(--muted); font-weight: 500; }
+.stat .s { font-size: 14px; overflow-wrap: anywhere; }
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.bar { display: grid; grid-template-columns: 92px 1fr 34px; gap: 10px; align-items: center; font-size: 14px; }
+.bar .track { height: 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 6px; transition: width .3s; }
+.bar .n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+.hdr-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.backup { display: flex; gap: 8px; flex-wrap: wrap; }
+.backup .btn { flex: 1 1 180px; }
+.file-in { display: none; }
+.toast { position: fixed; z-index: 3000; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 10px; font-weight: 500; box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (prefers-reduced-motion: reduce) { .toast, .bar .fill { transition: none; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="var(--accent)"/>
+        <path d="M6 22h7l3-7 5 13 3-8 2 2h8" stroke="var(--on-accent)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1>Clínica Vida<span>+</span></h1>
+        <p>Cadastro de pacientes</p>
+      </div>
+    </div>
+    <div class="hdr-actions"><button type="button" class="btn sm" id="instalarBtn" hidden>Instalar app</button><span class="chip cloud" id="modeChip" title="Os cadastros ficam salvos neste aparelho. Use o backup para levar para outro.">Salvo neste aparelho</span></div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <div class="wrap"><div class="seg">
+    <button type="button" role="tab" id="t-lista" data-tab="lista" aria-selected="true">Pacientes <span class="count" id="countBadge">0</span></button>
+    <button type="button" role="tab" id="t-cadastro" data-tab="cadastro" aria-selected="false">Cadastrar</button>
+    <button type="button" role="tab" id="t-stats" data-tab="stats" aria-selected="false">Estatísticas</button>
+  </div></div>
+</nav>
+
+<main class="wrap">
+  <!-- PACIENTES: busca + lista -->
+  <section class="panel" id="p-lista" role="tabpanel">
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Buscar pelo nome" aria-label="Buscar paciente">
+      <select id="ordem" aria-label="Ordenar">
+        <option value="nome">A–Z</option>
+        <option value="idade">Idade</option>
+        <option value="recente">Mais recentes</option>
+      </select>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div id="listBox"></div>
+  </section>
+
+  <!-- CADASTRAR -->
+  <section class="panel" id="p-cadastro" role="tabpanel" hidden>
+    <div class="banner" id="roNote" hidden>Você pode consultar os pacientes, mas não pode cadastrar. Peça ao dono da clínica para te convidar como Editor.</div>
+    <div class="editnote" id="editNote" hidden><span>Editando <b id="editName"></b></span><button type="button" class="btn sm" id="cancelEdit">Cancelar edição</button></div>
+    <form class="card" id="form" autocomplete="off" novalidate>
+      <h2 id="formTitle">Novo paciente</h2>
+      <div class="field">
+        <label for="fNome">Nome completo</label>
+        <input id="fNome" type="text" placeholder="Ex.: Ana Paula Souza" maxlength="80">
+        <p class="err" id="eNome"></p>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="fIdade">Idade</label>
+          <input id="fIdade" type="text" inputmode="numeric" placeholder="Ex.: 34" maxlength="3">
+          <p class="err" id="eIdade"></p>
+        </div>
+        <div class="field">
+          <label for="fTel">Telefone com DDD</label>
+          <input id="fTel" type="tel" inputmode="tel" placeholder="(18) 99999-9999" maxlength="16">
+          <p class="err" id="eTel"></p>
+        </div>
+      </div>
+      <p class="hint">Idade de 1 a 150 anos. Telefone fixo ou celular, com DDD.</p>
+      <div class="actions"><button type="submit" class="primary" id="saveBtn">Cadastrar paciente</button></div>
+    </form>
+  </section>
+
+  <!-- ESTATÍSTICAS -->
+  <section class="panel" id="p-stats" role="tabpanel" hidden>
+    <div id="statsBox"></div>
+    <div class="card">
+      <h2>Backup dos dados</h2>
+      <p class="hint">Os pacientes ficam guardados neste aparelho, no navegador. Baixe um backup de vez em quando e use “Restaurar” para levar os dados para outro celular ou computador.</p>
+      <div class="backup">
+        <button type="button" class="btn" id="expBtn">Baixar backup (.json)</button>
+        <button type="button" class="btn" id="impBtn">Restaurar backup</button>
+        <input type="file" id="impFile" class="file-in" accept=".json,application/json">
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const LS_KEY = 'clinica-vida-pacientes';
+  let pacientes = [];          // {id, nome, idade, telefone, criadoEm}
+  let col = null;              // db collection (null = modo local)
+  let canWrite = true;
+  let editingId = null;
+  let highlightId = null;
+  let loaded = false;
+
+  /* ---------- regras do sistema original (clinica_vida.py) ---------- */
+  const soDigitos = (s) => String(s).replace(/\D/g, '');
+  function validarTelefone(t) { const n = soDigitos(t); return (n.length === 10 || n.length === 11) ? n : null; }
+  function formatarTelefone(n) {
+    if (!n) return '';
+    if (n.length === 11) return `(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;
+    if (n.length === 10) return `(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`;
+    return n;
+  }
+  function mascaraTelefone(v) {
+    const n = soDigitos(v).slice(0, 11);
+    if (n.length <= 2) return n ? `(${n}` : '';
+    if (n.length <= 6) return `(${n.slice(0,2)}) ${n.slice(2)}`;
+    if (n.length <= 10) return `(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`;
+    return `(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;
+  }
+  const norm = (s) => String(s).trim().toLowerCase();
+  const semAcento = (s) => norm(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+  function jaCadastrado(nome, exceptId) { return pacientes.some(p => p.id !== exceptId && norm(p.nome) === norm(nome)); }
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* ---------- UI helpers ---------- */
+  let toastT;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+  function setTab(name) {
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+    ['lista','cadastro','stats'].forEach(n => $('p-' + n).hidden = n !== name);
+    try { localStorage.setItem('cv-tab', name); } catch (e) {}
+    if (name === 'cadastro' && canWrite) setTimeout(() => $('fNome').focus(), 30);
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+  /* ---------- lista + busca ---------- */
+  function render() {
+    $('countBadge').textContent = pacientes.length;
+    renderLista();
+    renderStats();
+  }
+  function marcar(nome, termo) {
+    if (!termo) return escapeHtml(nome);
+    const a = semAcento(nome), t = semAcento(termo); const i = a.indexOf(t);
+    if (i < 0) return escapeHtml(nome);
+    return escapeHtml(nome.slice(0, i)) + '<mark>' + escapeHtml(nome.slice(i, i + termo.trim().length)) + '</mark>' + escapeHtml(nome.slice(i + termo.trim().length));
+  }
+  function renderLista() {
+    const termo = $('q').value.trim();
+    const ordem = $('ordem').value;
+    let lista = termo ? pacientes.filter(p => semAcento(p.nome).includes(semAcento(termo))) : pacientes.slice();
+    if (ordem === 'nome') lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
+    else if (ordem === 'idade') lista.sort((a, b) => a.idade - b.idade || a.nome.localeCompare(b.nome, 'pt-BR'));
+    else lista.sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
+
+    const box = $('listBox');
+    if (!loaded) { $('summary').textContent = ''; box.innerHTML = '<div class="empty">Carregando pacientes…</div>'; return; }
+    if (!pacientes.length) {
+      $('summary').textContent = '';
+      box.innerHTML = `<div class="empty"><h3>Nenhum paciente cadastrado</h3>Os pacientes aparecem aqui em ordem alfabética, com idade e telefone. ${canWrite ? 'Toque em <b>Cadastrar</b> para incluir o primeiro.' : ''}</div>`;
+      return;
+    }
+    $('summary').innerHTML = termo
+      ? (lista.length ? `<b>${lista.length}</b> paciente(s) encontrado(s) para “${escapeHtml(termo)}”` : '')
+      : `<b>${pacientes.length}</b> paciente(s) cadastrado(s)`;
+    if (!lista.length) { box.innerHTML = `<div class="empty"><h3>Paciente não encontrado</h3>Ninguém com “${escapeHtml(termo)}” no nome. Confira a grafia ou busque só uma parte do nome.</div>`; return; }
+
+    box.innerHTML = `<div class="table" role="table" aria-label="Pacientes">
+      <div class="thead" role="row"><span>Nome</span><span>Idade</span><span>Telefone</span><span></span></div>
+      ${lista.map(p => `<div class="prow${p.id === highlightId ? ' hl' : ''}" role="row" data-id="${escapeHtml(p.id)}">
+        <span class="pname">${marcar(p.nome, termo)}</span>
+        <span class="pmeta"><span class="page"><span class="lbl">Idade</span>${p.idade}</span><span class="ptel"><span class="lbl">Tel.</span>${formatarTelefone(p.telefone)}</span></span>
+        <span class="pacts">${canWrite ? `<button type="button" class="btn sm" data-act="edit">Editar</button><button type="button" class="btn sm danger" data-act="del">Excluir</button>` : ''}</span>
+      </div>`).join('')}
+    </div>`;
+  }
+  $('q').addEventListener('input', renderLista);
+  $('ordem').addEventListener('change', () => { renderLista(); try { localStorage.setItem('cv-ordem', $('ordem').value); } catch (e) {} });
+
+  let armed = null, armT;
+  $('listBox').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    const id = btn.closest('.prow').dataset.id; const p = pacientes.find(x => x.id === id); if (!p) return;
+    if (btn.dataset.act === 'edit') { startEdit(p); return; }
+    if (armed !== btn) {
+      if (armed) { armed.classList.remove('armed'); armed.textContent = 'Excluir'; }
+      armed = btn; btn.classList.add('armed'); btn.textContent = 'Confirmar';
+      clearTimeout(armT); armT = setTimeout(() => { if (armed) { armed.classList.remove('armed'); armed.textContent = 'Excluir'; armed = null; } }, 4000);
+      return;
+    }
+    armed = null;
+    try { await removerPaciente(id); toast(`${p.nome} foi excluído(a)`); if (editingId === id) cancelEdit(); }
+    catch (err) { toast('Não foi possível excluir. Tente de novo.'); }
+  });
+
+  /* ---------- estatísticas ---------- */
+  function renderStats() {
+    const box = $('statsBox');
+    if (!pacientes.length) { box.innerHTML = `<div class="empty"><h3>Sem dados ainda</h3>Total de pacientes, idade média, o mais novo e o mais velho aparecem aqui assim que houver cadastros.</div>`; return; }
+    const total = pacientes.length;
+    const media = pacientes.reduce((s, p) => s + p.idade, 0) / total;
+    const novo = pacientes.reduce((a, b) => b.idade < a.idade ? b : a);
+    const velho = pacientes.reduce((a, b) => b.idade > a.idade ? b : a);
+    const faixas = [['Crianças', 0, 11], ['Adolescentes', 12, 17], ['18 a 39', 18, 39], ['40 a 59', 40, 59], ['60 ou mais', 60, 999]]
+      .map(([n, a, b]) => [n, pacientes.filter(p => p.idade >= a && p.idade <= b).length]);
+    const max = Math.max(1, ...faixas.map(f => f[1]));
+    box.innerHTML = `<div class="stats">
+      <div class="stat"><span class="k">Total de pacientes</span><span class="v">${total}</span></div>
+      <div class="stat"><span class="k">Idade média</span><span class="v">${media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <small>anos</small></span></div>
+      <div class="stat"><span class="k">Paciente mais novo</span><span class="v">${novo.idade} <small>anos</small></span><span class="s">${escapeHtml(novo.nome)}</span></div>
+      <div class="stat"><span class="k">Paciente mais velho</span><span class="v">${velho.idade} <small>anos</small></span><span class="s">${escapeHtml(velho.nome)}</span></div>
+    </div>
+    <div class="card"><h2>Pacientes por faixa etária</h2><div class="bars">
+      ${faixas.map(([n, c]) => `<div class="bar"><span>${n}</span><span class="track"><span class="fill" style="width:${(c / max * 100).toFixed(1)}%"></span></span><span class="n">${c}</span></div>`).join('')}
+    </div></div>`;
+  }
+
+  /* ---------- cadastro / edição ---------- */
+  $('fTel').addEventListener('input', (e) => { e.target.value = mascaraTelefone(e.target.value); });
+  $('fIdade').addEventListener('input', (e) => { e.target.value = soDigitos(e.target.value).slice(0, 3); });
+  function setErr(field, errId, msg) { $(errId).textContent = msg || ''; $(field).setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+  function startEdit(p) {
+    editingId = p.id;
+    $('fNome').value = p.nome; $('fIdade').value = p.idade; $('fTel').value = formatarTelefone(p.telefone);
+    $('editName').textContent = p.nome; $('editNote').hidden = false;
+    $('formTitle').textContent = 'Editar paciente'; $('saveBtn').textContent = 'Salvar alterações';
+    ['fNome','fIdade','fTel'].forEach((f, i) => setErr(f, ['eNome','eIdade','eTel'][i], ''));
+    setTab('cadastro');
+  }
+  function cancelEdit() {
+    editingId = null; $('form').reset(); $('editNote').hidden = true;
+    $('formTitle').textContent = 'Novo paciente'; $('saveBtn').textContent = 'Cadastrar paciente';
+  }
+  $('cancelEdit').addEventListener('click', cancelEdit);
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!canWrite) return;
+    const nome = $('fNome').value.trim().replace(/\s+/g, ' ');
+    const idadeTxt = $('fIdade').value.trim();
+    const tel = validarTelefone($('fTel').value);
+    let ok = true;
+    if (!nome) { setErr('fNome', 'eNome', 'Digite o nome do paciente.'); ok = false; }
+    else if (jaCadastrado(nome, editingId)) { setErr('fNome', 'eNome', `${nome} já está cadastrado(a).`); ok = false; }
+    else setErr('fNome', 'eNome', '');
+    const idade = Number(idadeTxt);
+    if (!idadeTxt || !Number.isInteger(idade)) { setErr('fIdade', 'eIdade', 'Digite a idade em números inteiros.'); ok = false; }
+    else if (idade < 1 || idade > 150) { setErr('fIdade', 'eIdade', 'A idade deve estar entre 1 e 150 anos.'); ok = false; }
+    else setErr('fIdade', 'eIdade', '');
+    if (!tel) { setErr('fTel', 'eTel', 'Use DDD + número, ex.: (18) 99999-9999.'); ok = false; }
+    else setErr('fTel', 'eTel', '');
+    if (!ok) { document.querySelector('[aria-invalid="true"]')?.focus(); return; }
+
+    $('saveBtn').disabled = true;
+    try {
+      if (editingId) {
+        const old = pacientes.find(p => p.id === editingId);
+        await salvarPaciente({ ...old, nome, idade, telefone: tel });
+        highlightId = editingId; toast(`Dados de ${nome} atualizados`);
+        cancelEdit(); setTab('lista');
+      } else {
+        const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        await salvarPaciente({ id, nome, idade, telefone: tel, criadoEm: new Date().toISOString() });
+        highlightId = id; toast(`Paciente ${nome} cadastrado com sucesso!`);
+        $('form').reset(); $('fNome').focus();
+      }
+      render();
+    } catch (err) {
+      toast(err && err.code === 'permission_denied' ? 'Você não tem permissão para salvar.' : 'Não foi possível salvar. Tente de novo.');
+    } finally { $('saveBtn').disabled = false; }
+  });
+
+  /* ---------- armazenamento: banco compartilhado ou só neste aparelho ---------- */
+  function lerLocal() { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch (e) { return []; } }
+  function gravarLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(pacientes)); } catch (e) {} }
+  async function salvarPaciente(p) {
+    if (col) {
+      const { id, ...data } = p;
+      await col.doc(id).set(data);
+      const i = pacientes.findIndex(x => x.id === id);
+      if (i >= 0) pacientes[i] = p; else pacientes.push(p);
+    } else {
+      const i = pacientes.findIndex(x => x.id === p.id);
+      if (i >= 0) pacientes[i] = p; else pacientes.push(p);
+      gravarLocal();
+    }
+  }
+  async function removerPaciente(id) {
+    if (col) await col.doc(id).delete();
+    pacientes = pacientes.filter(p => p.id !== id);
+    if (!col) gravarLocal();
+    render();
+  }
+  function modoLocal(motivo) {
+    col = null; canWrite = true;
+    pacientes = lerLocal(); loaded = true; render();
+  }
+
+  try { $('ordem').value = localStorage.getItem('cv-ordem') || 'nome'; } catch (e) {}
+  try { const t = localStorage.getItem('cv-tab'); if (t) setTab(t); } catch (e) {}
+  render();
+
+  modoLocal();
+  window.addEventListener('storage', (e) => { if (e.key === LS_KEY) { pacientes = lerLocal(); render(); } });
+
+  /* ---------- backup ---------- */
+  $('expBtn').addEventListener('click', () => {
+    if (!pacientes.length) { toast('Ainda não há pacientes para salvar.'); return; }
+    const blob = new Blob([JSON.stringify(pacientes.map(({ id, ...p }) => p), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'pacientes-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Backup baixado');
+  });
+  $('impBtn').addEventListener('click', () => $('impFile').click());
+  $('impFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const lista = JSON.parse(await f.text());
+      if (!Array.isArray(lista)) throw 0;
+      let novos = 0, ignorados = 0;
+      for (const p of lista) {
+        const nome = String(p && p.nome || '').trim(); const idade = Number(p && p.idade); const tel = validarTelefone(p && p.telefone || '');
+        if (!nome || !Number.isInteger(idade) || idade < 1 || idade > 150 || !tel || jaCadastrado(nome)) { ignorados++; continue; }
+        pacientes.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nome, idade, telefone: tel, criadoEm: p.criadoEm || new Date().toISOString() });
+        novos++;
+      }
+      gravarLocal(); render();
+      toast(`${novos} paciente(s) restaurado(s)` + (ignorados ? `, ${ignorados} ignorado(s) (repetidos ou inválidos)` : ''));
+    } catch (_) { toast('Arquivo inválido. Escolha um backup .json da Clínica Vida+.'); }
+  });
+
+  /* ---------- app instalável ---------- */
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('instalarBtn').hidden = false; });
+  window.addEventListener('appinstalled', () => { $('instalarBtn').hidden = true; toast('App instalado'); });
+  $('instalarBtn').addEventListener('click', async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('instalarBtn').hidden = true; }
+  });
+})();
+</script>
+
+</body></html>
